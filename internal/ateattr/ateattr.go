@@ -172,6 +172,10 @@ const (
 	RouterOutcomeKey       = attribute.Key("ate.router.outcome")
 	StatsSourceKey         = attribute.Key("ate.stats.source")
 	DNSDecisionKey         = attribute.Key("ate.dns.decision")
+	AuthzRelation          = attribute.Key("ate.authz.relation")
+	AuthzObjectType        = attribute.Key("ate.authz.object.type")
+	AuthzPrincipalKind     = attribute.Key("ate.authz.principal.kind")
+	AuthzDecision          = attribute.Key("ate.authz.decision")
 )
 
 // Worker identity, on the ate.worker.* resource instruments only. It breaks the

@@ -114,6 +114,14 @@ func New(ctx, startupCtx context.Context, cfg Config) (*Server, error) {
 		return nil, fmt.Errorf("PreviewGates must be set")
 	}
 
+	authzInstruments, err := authz.NewInstruments(cfg.Meter)
+	if err != nil {
+		return nil, fmt.Errorf("creating authz metric instruments: %w", err)
+	}
+	if cfg.Authorizer != nil {
+		cfg.Authorizer.SetInstruments(authzInstruments)
+	}
+
 	workerCache := workercache.New(cfg.Store, 5*time.Minute)
 	if err := workerCache.Start(ctx); err != nil {
 		return nil, fmt.Errorf("seeding the worker cache: %w", err)

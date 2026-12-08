@@ -17,6 +17,7 @@ package authz
 import (
 	"context"
 	"strings"
+	"time"
 
 	openfgav1 "github.com/openfga/api/proto/openfga/v1"
 	"github.com/openfga/openfga/pkg/server"
@@ -49,6 +50,14 @@ type Authorizer struct {
 	// tuple can't match a JWT subject, and AccessPolicy reconciliation
 	// limited to its own relations, so it doesn't delete them.
 	systemPrincipals map[string][]string
+
+	// instruments holds the OpenTelemetry metrics for authorization checks.
+	instruments *Instruments
+}
+
+// SetInstruments sets the OpenTelemetry metrics for authorization checks.
+func (a *Authorizer) SetInstruments(instruments *Instruments) {
+	a.instruments = instruments
 }
 
 // Check verifies that the principal in ctx has relation on object.
@@ -79,7 +88,9 @@ func (a *Authorizer) Check(ctx context.Context, relation, object string) error {
 			})
 		}
 	}
+	start := time.Now()
 	allowed, err := a.checkRaw(ctx, user, relation, object, grants...)
+	a.instruments.recordAuthzCheckDuration(ctx, relation, object, p.Kind, allowed, err, start)
 	if err != nil {
 		return err
 	}
